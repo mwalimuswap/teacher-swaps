@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy and data deletion · Teacher Swaps Kenya</title>
+<style>
+:root{--bg:#17302A;--card:#1F3D36;--ink:#F4F1E8;--mute:#B5C6BF;--line:#35594F;--acc:#F2C94C}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,'Segoe UI',Roboto,sans-serif}
+main{max-width:640px;margin:0 auto;padding:20px 16px 48px}
+h1{font-family:Georgia,serif;font-size:1.7rem;margin:0 0 4px}
+h2{font-family:Georgia,serif;font-size:1.15rem;margin:22px 0 6px}
+p,li{color:var(--ink)}
+.m{color:var(--mute);font-size:.9rem}
+a{color:var(--acc)}
+ul{padding-left:20px}
+.box{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 14px;margin:14px 0}
+</style>
+</head>
+<body>
+<main>
+<h1>Privacy and data deletion</h1>
+<p class="m">Teacher Swaps Kenya · Last updated 28 November 2026</p>
+<p><a href="tsk32-app.html">← Back to the app</a></p>
+
+<h2>Who we are</h2>
+<p>Teacher Swaps Kenya is a service that helps teachers find swap mates. It is independent. It is not part of, endorsed by or connected to the Teachers Service Commission (TSC). To contact us about your data, write to: <b id="contact">contact details are being set up</b></p>
+
+<h2>What we collect</h2>
+<ul>
+<li>Your email address and password (the password is handled by Google Firebase and we cannot read it).</li>
+<li>Your full name, phone number and school (kept private).</li>
+<li>Your post, school level, subjects, current county and sub-county, and the places you want to move to.</li>
+<li>Your agreements to matches and payment records (amount, date, refund status).</li>
+<li>The time you agreed to our consent notice.</li>
+</ul>
+
+<h2>Why we use it</h2>
+<p>To show your request to other teachers, to find matches (including three-way matches), to manage matching fees and refunds, and to put you in touch with your swap mate(s) once the match is confirmed.</p>
+
+<h2>Who can see what</h2>
+<ul>
+<li><b>Everyone who is logged in:</b> your first name, post, level, subjects, and current and wanted locations.</li>
+<li><b>The administrator only:</b> your full name, email, phone, school and payment records.</li>
+<li><b>Your swap mate(s):</b> your full name, phone and school, but only after everyone in the match has paid and the administrator has confirmed it. If anyone in a match has not paid, none of your details are shown to anyone.</li>
+</ul>
+
+<h2>Your responsibility</h2>
+<p>After you receive each other’s numbers, you must submit your swap request to TSC yourselves. We do not submit requests for you, we do not guarantee that TSC will approve a swap, and we have no influence over TSC’s decisions. TSC does not charge for swap or transfer requests. Our fee is only a matching fee. Do not post your TSC number in this app.</p>
+
+<h2>Deleting your details</h2>
+<p>You can delete your account at any time: open the app, go to <b>My request</b>, scroll to <b>Delete my account</b>, enter your password and type DELETE. This removes your request, your name, phone, school and email record, and your login.</p>
+<div class="box">
+<p><b>What we keep:</b> an anonymous payment record (amount, date and refund status, linked only to a random ID, not to your name or phone). We keep it for accounting and to settle disputes or refunds.</p>
+<p><b>What we cannot undo:</b> details already shown to a confirmed swap mate. They may already have your name and number.</p>
+<p><b>When deletion is paused:</b> you cannot delete while a payment is in progress in one of your swaps, or while a refund to you is still pending. Once that is settled, you can delete.</p>
+</div>
+<p>The administrator can also delete a person’s details on request. If you cannot log in, email us at the contact above and we will delete your details.</p>
+
+<h2>How long we keep data</h2>
+<p>We keep your request and details while your account is active. We may remove requests that are no longer needed, for example after a swap is completed. Payment records are kept only as long as needed for accounting and disputes.</p>
+
+<h2>Where it is stored</h2>
+<p>Your data is stored with Google Firebase on servers outside Kenya. It is protected by access rules so that private details are visible only as described above.</p>
+
+<h2>Your rights</h2>
+<p>Under Kenya’s Data Protection Act, 2019, you may ask to see your data, correct it, object to its use, and have it erased. You may withdraw your consent at any time by deleting your account. If you are not satisfied, you may complain to the Office of the Data Protection Commissioner (odpc.go.ke).</p>
+
+<h2>Children</h2>
+<p>This service is for adult teachers and heads. It is not for anyone under 18.</p>
+
+<h2>Changes</h2>
+<p>If we change how we use your data, we will update this page and ask for your consent again where needed.</p>
+</main>
+<script>
+fetch("tsk32-contact.json").then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){if(d&&d.email){document.getElementById("contact").textContent=d.email}}).catch(function(){});
+</script>
+</body>
+</html>
