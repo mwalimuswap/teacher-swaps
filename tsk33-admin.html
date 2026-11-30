@@ -42,6 +42,8 @@ a.ghost{display:inline-block;text-decoration:none}
 .tag{display:inline-block;font-size:.78rem;font-weight:700;padding:2px 8px;border-radius:6px;background:var(--chalk);color:#17302A;margin:0 6px 4px 0}
 .ok{background:var(--acc);color:var(--acc-ink)}
 .box{background:var(--bg);border:1px dashed var(--acc);border-radius:10px;padding:10px;margin-top:8px}
+.mate-card{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:8px}
+.suggest-box{background:rgba(242,201,76,0.08);border-left:4px solid var(--acc);border-radius:0 10px 10px 0;padding:10px 12px;margin-top:8px;font-size:.92rem}
 .warn{border:1px solid var(--bad)}
 .err{color:var(--bad);font-weight:700;margin-top:8px}
 details.note summary{cursor:pointer;font-weight:700}
@@ -433,13 +435,39 @@ function payHtml(){
 }
 function nearMail(n){
  const to=[n.a,n.b].map(u=>(S.con[u]||{}).email).filter(Boolean);
- const body='Hello,\n\nYour swap request on Teacher Swaps Kenya is close to another teacher\u2019s request. Open the app and check your request: '+location.origin+location.pathname+'\n\nOnly change something if it is true for you and you would really accept it. Subjects must also fit TSC\u2019s rules.\n\nRegards,\nTeacher Swaps Kenya';
- return 'mailto:?bcc='+encodeURIComponent(to.join(','))+'&subject='+encodeURIComponent('Your swap request is close to a match')+'&body='+encodeURIComponent(body);
+ const p=S.req[n.who==='a'?n.a:n.b],q=S.req[n.who==='a'?n.b:n.a];
+ const gapDetail=n.gap==='loc'
+  ?'One of you is currently in '+loc(q.cur)+', which is very close to the other\u2019s preferred destination.'
+  :'You share '+n.shared.join(', ')+' and only differ on the subject-matching rule (e.g. requiring both subjects vs. one matching subject).';
+ const body='Hello,\n\nYour swap request on Teacher Swaps Kenya is just one detail away from an automatic match!\n\n'+gapDetail+'\n\nOpen the app and check "My request" if you would genuinely consider adjusting your preferred destination or subject matching rule: '+location.origin+location.pathname+'\n\nNote: Only update your request if it is true for you and fits TSC\u2019s swap rules.\n\nRegards,\nTeacher Swaps Kenya';
+ return 'mailto:?bcc='+encodeURIComponent(to.join(','))+'&subject='+encodeURIComponent('Your swap request is one step away from a match')+'&body='+encodeURIComponent(body);
+}
+function nearMateBox(u,r){
+ const c=S.con[u]||{};
+ return '<div class="mate-card">'+
+  '<div><b>'+esc(nameOf(u))+'</b>'+(c.phone?' <span class="meta">('+esc(c.phone)+')</span>':'')+'</div>'+
+  '<div class="meta" style="margin-top:4px"><b>Current station:</b> '+esc(loc(r.cur))+(c.school?' — '+esc(c.school):'')+'</div>'+
+  '<div class="meta"><b>Applied destination(s):</b> '+esc(r.wants.map(loc).join(', '))+'</div>'+
+  (r.subs&&r.subs.length?'<div class="meta"><b>Subjects:</b> '+esc(r.subs.join(', '))+' ('+esc(prefText(r))+')</div>':'')+
+ '</div>';
 }
 function nearText(n){
- const p=S.req[n.who==='a'?n.a:n.b],q=S.req[n.who==='a'?n.b:n.a],pn=nameOf(n.who==='a'?n.a:n.b);
- if(n.gap==='loc')return esc(pn)+(n.county?' lists the county but not the sub-county of the other teacher.':' does not list the other teacher\u2019s county.')+' Adding \u201c'+esc(loc(n.fix))+'\u201d as a destination would make it a match.';
- return esc(pn)+' needs \u201c'+esc(prefText(p))+'\u201d but shares only '+n.shared.length+' of '+(p.subs||[]).length+' subjects ('+esc(n.shared.join(', '))+'). If '+esc(pn)+' would accept \u201cone matching subject is enough\u201d, it would match, but TSC may still check the subject combination.';
+ const pUid=n.who==='a'?n.a:n.b,qUid=n.who==='a'?n.b:n.a;
+ const p=S.req[pUid],q=S.req[qUid];
+ const pn=nameOf(pUid),qn=nameOf(qUid);
+ if(n.gap==='loc'){
+  if(n.county){
+   return '<b>System suggestion to create a match:</b><br>'+
+    '• <b>'+esc(pn)+'</b> already applied for <b>'+esc(q.cur.c)+'</b> county, but restricted their sub-county choice, whereas <b>'+esc(qn)+'</b> is in <b>'+esc(loc(q.cur))+'</b>.<br>'+
+    '• <b>Action:</b> Ask <b>'+esc(pn)+'</b> to edit their request and add <b>'+esc(loc(q.cur))+'</b> (or choose <em>“Any sub-county”</em> in '+esc(q.cur.c)+').';
+  }
+  return '<b>System suggestion to create a match:</b><br>'+
+   '• <b>'+esc(qn)+'</b> wants <b>'+esc(pn)+'’s</b> station in <b>'+esc(loc(p.cur))+'</b>, but <b>'+esc(pn)+'</b> has not listed <b>'+esc(q.cur.c)+'</b> among their applied destinations.<br>'+
+   '• <b>Action:</b> Ask <b>'+esc(pn)+'</b> if they would consider adding <b>'+esc(loc(q.cur))+'</b> to their preferred destinations.';
+ }
+ return '<b>System suggestion to create a match:</b><br>'+
+  '• Both teachers match on location, level and post, and share <b>'+esc(n.shared.join(', '))+'</b>, but <b>'+esc(pn)+'</b> set their rule to <em>“'+esc(prefText(p))+'”</em>.<br>'+
+  '• <b>Action:</b> Ask <b>'+esc(pn)+'</b> to change their subject matching rule to <em>“One matching subject is enough”</em> (ensure the subject combination still meets TSC requirements).';
 }
 function drawList(){
  const el=$('ad-list');if(!el)return;
@@ -462,8 +490,23 @@ function drawList(){
   h='<div class="card"><h2>Matches ('+gs.length+')</h2><p class="meta">Tap Email to open your email app with a ready message to the teachers in a match. Emails are hidden from each other (BCC).</p>'+(gs.length?gs.map(g=>'<div class="item"><span class="tag'+(gState(g)==='overdue'?'':' ok')+'">'+esc(STATE[gState(g)])+'</span><span class="tag">'+(g.n===3?'3-way':'2-way')+'</span><div>'+g.members.map(u=>'<b>'+esc(nameOf(u))+'</b> ('+esc(loc(S.req[u].cur))+')').join('<br>')+'</div><div class="meta">'+esc(S.req[g.members[0]].level)+(g.n===2&&info(S.req[g.members[0]],S.req[g.members[1]]).shared.length?' · '+esc(info(S.req[g.members[0]],S.req[g.members[1]]).shared.join(', ')):'')+'</div><a class="ghost" href="'+mailLink(g)+'">Email these teachers</a></div>').join(''):'<p class="meta">No matches found.</p>')+'</div>';
  }
  if(adTab==='near'){
-  const ns=nearMatches(S.req).filter(n=>{const A=S.req[n.a],B=S.req[n.b];return (!adLv||A.level===adLv)&&(!q||norm([nameOf(n.a),nameOf(n.b),A.cur.c,B.cur.c,A.cur.s,B.cur.s].join(' ')).includes(q))});
-  h='<div class="card"><h2>Near matches ('+ns.length+')</h2><p class="meta">Pairs of the same level and post that fit on everything except one thing. Use this to see where teachers could be nudged. Teachers do not see this list yet.</p>'+(ns.length?ns.map(n=>{const A=S.req[n.a],B=S.req[n.b];return '<div class="item"><span class="tag">One gap</span><span class="tag">'+(n.gap==='loc'?'Location':'Subjects')+'</span><div><b>'+esc(nameOf(n.a))+'</b> ('+esc(loc(A.cur))+')<br><b>'+esc(nameOf(n.b))+'</b> ('+esc(loc(B.cur))+')</div><div class="meta">'+esc(A.level)+(rl(A)!=='Teacher'?' \u00b7 '+esc(rl(A)):'')+'</div><div class="meta">'+nearText(n)+'</div><a class="ghost" href="'+nearMail(n)+'">Email both teachers</a></div>'}).join(''):'<p class="meta">No near matches right now.</p>')+'</div>';
+  const ns=nearMatches(S.req).filter(n=>{
+   const A=S.req[n.a],B=S.req[n.b];
+   const hay=[nameOf(n.a),nameOf(n.b),loc(A.cur),loc(B.cur),A.wants.map(loc).join(' '),B.wants.map(loc).join(' '),(A.subs||[]).join(' '),(B.subs||[]).join(' ')].join(' ');
+   return (!adLv||A.level===adLv)&&(!q||norm(hay).includes(q));
+  });
+  h='<div class="card"><h2>Near matches ('+ns.length+')</h2><p class="meta">Pairs of the same level and post that fit on everything except one detail. Review their current and applied stations along with the system’s suggestion to unlock a match.</p>'+(ns.length?ns.map(n=>{
+   const A=S.req[n.a],B=S.req[n.b];
+   return '<div class="item">'+
+    '<span class="tag">One gap</span>'+
+    '<span class="tag">'+(n.gap==='loc'?(n.county?'Sub-county gap':'County gap'):'Subject rule gap')+'</span>'+
+    '<span class="tag ok">'+esc(A.level)+(rl(A)!=='Teacher'?' · '+esc(rl(A)):'')+'</span>'+
+    nearMateBox(n.a,A)+
+    nearMateBox(n.b,B)+
+    '<div class="suggest-box">'+nearText(n)+'</div>'+
+    '<a class="ghost" href="'+nearMail(n)+'">Email both teachers</a>'+
+   '</div>';
+  }).join(''):'<p class="meta">No near matches right now.</p>')+'</div>';
  }
  el.innerHTML=h;
 }
