@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1F6B57">
+<link rel="manifest" href="tsk32.json">
+<link rel="icon" href="tsk32-icon-192.png">
+<title>Teacher Swaps Kenya</title>
+<link href="https://fonts.googleapis.com/css2?family=Bitter:wght@500;700&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#17302A;--card:#1F3D36;--ink:#F4F1E8;--mute:#B5C6BF;--line:#35594F;--acc:#F2C94C;--acc-ink:#17302A;--chalk:#F2C94C;--bad:#FF9A85;color-scheme:dark;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 'Nunito Sans',system-ui,sans-serif}
+main{max-width:540px;margin:0 auto;padding:18px 16px 48px}
+h1,h2{font-family:'Bitter',Georgia,serif;margin:0}
+h1{font-size:1.8rem;line-height:1.15}h2{font-size:1.2rem;margin-bottom:10px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.lead{color:var(--mute);margin:6px 0 14px}
+.note{border-left:4px solid var(--chalk);background:var(--card);padding:10px 12px;border-radius:0 10px 10px 0;font-size:.92rem;color:var(--ink);margin-bottom:12px}
+.note b{display:block;margin-bottom:2px}
+nav{display:flex;gap:6px;margin-bottom:16px}
+nav button{flex:1;padding:10px 4px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;font:inherit;font-weight:700;font-size:.92rem}
+nav button[aria-selected="true"]{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
+label{display:block;font-weight:700;margin:12px 0 4px;font-size:.92rem}
+input,select{width:100%;padding:11px;font:inherit;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.chk{display:flex;gap:10px;align-items:flex-start;font-weight:600;margin:14px 0 4px}
+.chk input{width:22px;height:22px;margin-top:2px;flex:none}
+.row{display:flex;gap:8px}.row>*{flex:1}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--chalk);outline-offset:2px}
+.btn{padding:11px 16px;border:0;border-radius:10px;background:var(--acc);color:var(--acc-ink);font-weight:700;margin-top:14px}
+.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);padding:7px 11px;border-radius:10px;font-weight:600;margin:6px 6px 0 0}
+a.ghost{display:inline-block;text-decoration:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:.85rem}
+.chip button{border:0;background:none;color:var(--mute);padding:0 0 0 6px}
+.item{border-top:1px solid var(--line);padding:12px 0}.item:first-of-type{border-top:0}
+.meta{color:var(--mute);font-size:.9rem}
+.tag{display:inline-block;font-size:.78rem;font-weight:700;padding:2px 8px;border-radius:6px;background:var(--chalk);color:#17302A;margin:0 6px 4px 0}
+.ok{background:var(--acc);color:var(--acc-ink)}
+.box{background:var(--bg);border:1px dashed var(--acc);border-radius:10px;padding:10px;margin-top:8px}
+.mate-card{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:8px}
+.suggest-box{background:rgba(242,201,76,0.08);border-left:4px solid var(--acc);border-radius:0 10px 10px 0;padding:10px 12px;margin-top:8px;font-size:.92rem}
+.warn{border:1px solid var(--bad)}
+.err{color:var(--bad);font-weight:700;margin-top:8px}
+details.note summary{cursor:pointer;font-weight:700}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><h1>Teacher Swaps Kenya</h1><button class="ghost" id="out" hidden>Log out</button></div>
+<p class="lead">Find a teacher, head or deputy to swap stations with, including three-way swaps.</p>
+<div id="status" class="meta" role="status"></div>
+<div id="fbwarn" class="note" hidden>You opened this inside Facebook or another app. For the best experience, and to install the app, tap the ⋮ or ⋯ menu and choose “Open in Chrome” or “Open in browser”.</div>
+
+<section id="v-auth" class="card" hidden>
+<h2>Please read before you register</h2>
+<div id="notice1"></div>
+<label class="chk"><input type="checkbox" id="au-ok"><span>I have read and understood the above. I consent to my full name, school and phone number being shared with my matched swap mate(s) once all payments are confirmed.</span></label>
+<h2 style="margin-top:18px">Log in or create an account</h2>
+<label for="au-e">Email</label><input id="au-e" type="email" autocomplete="email">
+<label for="au-p">Password (6 or more characters)</label><input id="au-p" type="password" autocomplete="current-password">
+<div class="err" id="au-err" role="alert"></div>
+<div class="row"><button class="btn" id="au-in">Log in</button><button class="btn" id="au-up">Create account</button></div>
+<button class="ghost" id="au-rs" style="margin-top:14px">Forgot password</button>
+</section>
+
+<div id="app" hidden>
+<details class="note"><summary>Important notice (tap to read)</summary><div id="notice2" style="margin-top:8px"></div></details>
+<button class="ghost" id="alerts" hidden>Turn on alerts</button>
+<div id="verify" class="note" hidden>Admin email not verified yet. Open the verification email we sent, tap the link, then <button class="ghost" id="vbtn">I verified it</button></div>
+<nav id="tabs" role="tablist">
+<button role="tab" aria-selected="true" data-t="me">My request</button>
+<button role="tab" aria-selected="false" data-t="bd">Board</button>
+<button role="tab" aria-selected="false" data-t="mt" id="tab-mt">Matches</button>
+<button role="tab" aria-selected="false" data-t="ad" id="tab-ad" hidden>Admin</button>
+</nav>
+<div id="v-me"></div><div id="v-bd" hidden></div><div id="v-mt" hidden></div><div id="v-ad" hidden></div>
+</div>
+</main>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,sendEmailVerification,sendPasswordResetEmail,deleteUser,reauthenticateWithCredential,EmailAuthProvider} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,doc,setDoc,deleteDoc,onSnapshot,collection} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig={apiKey:"AIzaSyA_Gad4xTqJ4QyQXtX-iTjRuN8ZGhK6_n8",authDomain:"teacher-swaps-kenya.firebaseapp.com",projectId:"teacher-swaps-kenya",storageBucket:"teacher-swaps-kenya.firebasestorage.app",messagingSenderId:"1019776337076",appId:"1:1019776337076:web:4bec42ce2fa0f9885d43e1"};
+const ADMIN_HASH="de039d659186dc66192fad4754726c31387fd5fec8ae0cc63e70c3d33bc7edbf";
+async function sha(t){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,"0")).join("")}
+const CONSENT_VER=2;
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
+
+const COUNTIES=['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Garissa','Homa Bay','Isiolo','Kajiado','Kakamega','Kericho','Kiambu','Kilifi','Kirinyaga','Kisii','Kisumu','Kitui','Kwale','Laikipia','Lamu','Machakos','Makueni','Mandera','Marsabit','Meru','Migori','Mombasa','Murang’a','Nairobi','Nakuru','Nandi','Narok','Nyamira','Nyandarua','Nyeri','Samburu','Siaya','Taita-Taveta','Tana River','Tharaka-Nithi','Trans Nzoia','Turkana','Uasin Gishu','Vihiga','Wajir','West Pokot'];
+const LEVELS=['Primary','Junior secondary','Secondary','TTC'];
+const SUBJ={
+ 'Junior secondary':['Mathematics','English','Kiswahili','Integrated Science','Social Studies','Pre-Technical Studies','Agriculture and Nutrition','Creative Arts and Sports','Religious Education','Business Studies'],
+ 'Secondary':['Mathematics','English','Kiswahili','Biology','Chemistry','Physics','Geography','History','CRE','IRE','Business Studies','Computer Studies','Agriculture','Home Science','Literature','French','German','Music'],
+ 'TTC':['Mathematics','English','Kiswahili','Science','Education Studies','ICT','Social Studies','Early Childhood Education','Special Needs Education','Physical Education','Music','Art and Craft','Business Studies']
+};
+const SC={
+'Mombasa':'Changamwe|Jomvu|Kisauni|Nyali|Likoni|Mvita',
+'Kwale':'Msambweni|Lunga Lunga|Matuga|Kinango',
+'Kilifi':'Kilifi North|Kilifi South|Kaloleni|Rabai|Ganze|Malindi|Magarini',
+'Tana River':'Garsen|Galole|Bura',
+'Lamu':'Lamu East|Lamu West',
+'Taita-Taveta':'Taveta|Wundanyi|Mwatate|Voi',
+'Garissa':'Garissa Township|Balambala|Lagdera|Dadaab|Fafi|Ijara',
+'Wajir':'Wajir North|Wajir East|Tarbaj|Wajir West|Eldas|Wajir South',
+'Mandera':'Mandera West|Banissa|Mandera North|Mandera South|Mandera East|Lafey',
+'Marsabit':'Moyale|North Horr|Saku|Laisamis',
+'Isiolo':'Isiolo North|Isiolo South',
+'Meru':'Igembe South|Igembe Central|Igembe North|Tigania West|Tigania East|North Imenti|Buuri|Central Imenti|South Imenti',
+'Tharaka-Nithi':'Maara|Chuka/Igambang’ombe|Tharaka',
+'Embu':'Manyatta|Runyenjes|Mbeere South|Mbeere North',
+'Kitui':'Mwingi North|Mwingi West|Mwingi Central|Kitui West|Kitui Rural|Kitui Central|Kitui East|Kitui South',
+'Machakos':'Masinga|Yatta|Kangundo|Matungulu|Kathiani|Mavoko|Machakos Town|Mwala',
+'Makueni':'Mbooni|Kilome|Kaiti|Makueni|Kibwezi West|Kibwezi East',
+'Nyandarua':'Kinangop|Kipipiri|Ol Kalou|Ol Jorok|Ndaragwa',
+'Nyeri':'Tetu|Kieni|Mathira|Othaya|Mukurweini|Nyeri Town',
+'Kirinyaga':'Mwea|Gichugu|Ndia|Kirinyaga Central',
+'Murang’a':'Kangema|Mathioya|Kiharu|Kigumo|Maragwa|Kandara|Gatanga',
+'Kiambu':'Gatundu South|Gatundu North|Juja|Thika Town|Ruiru|Githunguri|Kiambu|Kiambaa|Kabete|Kikuyu|Limuru|Lari',
+'Turkana':'Turkana North|Turkana West|Turkana Central|Loima|Turkana South|Turkana East',
+'West Pokot':'Kapenguria|Sigor|Kacheliba|Pokot South',
+'Samburu':'Samburu West|Samburu North|Samburu East',
+'Trans Nzoia':'Kwanza|Endebess|Saboti|Kiminini|Cherangany',
+'Uasin Gishu':'Soy|Turbo|Moiben|Ainabkoi|Kapseret|Kesses',
+'Elgeyo-Marakwet':'Marakwet East|Marakwet West|Keiyo North|Keiyo South',
+'Nandi':'Tinderet|Aldai|Nandi Hills|Chesumei|Emgwen|Mosop',
+'Baringo':'Baringo North|Baringo Central|Baringo South|Tiaty|Mogotio|Eldama Ravine',
+'Laikipia':'Laikipia West|Laikipia East|Laikipia North',
+'Nakuru':'Molo|Njoro|Naivasha|Gilgil|Kuresoi South|Kuresoi North|Subukia|Rongai|Bahati|Nakuru Town West|Nakuru Town East',
+'Narok':'Kilgoris|Emurua Dikirr|Narok North|Narok East|Narok South|Narok West',
+'Kajiado':'Kajiado North|Kajiado Central|Kajiado East|Kajiado West|Kajiado South',
+'Kericho':'Kipkelion East|Kipkelion West|Ainamoi|Bureti|Belgut|Sigowet/Soin',
+'Bomet':'Sotik|Chepalungu|Bomet East|Bomet Central|Konoin',
+'Kakamega':'Lugari|Likuyani|Malava|Lurambi|Navakholo|Mumias West|Mumias East|Matungu|Butere|Khwisero|Shinyalu|Ikolomani',
+'Vihiga':'Vihiga|Sabatia|Hamisi|Luanda|Emuhaya',
+'Bungoma':'Mt. Elgon|Sirisia|Kabuchai|Bumula|Kanduyi|Webuye East|Webuye West|Kimilili|Tongaren',
+'Busia':'Teso North|Teso South|Nambale|Matayos|Butula|Funyula|Budalang’i',
+'Siaya':'Ugenya|Ugunja|Alego Usonga|Gem|Bondo|Rarieda',
+'Kisumu':'Kisumu East|Kisumu West|Kisumu Central|Seme|Nyando|Muhoroni|Nyakach',
+'Homa Bay':'Kasipul|Kabondo Kasipul|Karachuonyo|Rangwe|Homa Bay Town|Ndhiwa|Suba North|Suba South',
+'Migori':'Rongo|Awendo|Suna East|Suna West|Uriri|Nyatike|Kuria West|Kuria East',
+'Kisii':'Bonchari|South Mugirango|Bomachoge Borabu|Bobasi|Bomachoge Chache|Nyaribari Masaba|Nyaribari Chache|Kitutu Chache North|Kitutu Chache South',
+'Nyamira':'Kitutu Masaba|West Mugirango|North Mugirango|Borabu',
+'Nairobi':'Westlands|Dagoretti North|Dagoretti South|Lang’ata|Kibra|Roysambu|Kasarani|Ruaraka|Embakasi South|Embakasi North|Embakasi Central|Embakasi East|Embakasi West|Makadara|Kamukunji|Starehe|Mathare'
+};
+const subsOf=c=>(SC[c]||'').split('|').filter(Boolean);
+const ROLES=[['Teacher','Teacher'],['HOI','Head of Institution (HOI)'],['DHOI','Deputy Head of Institution (DHOI)']];
+
+/*CORE*/
+const norm=s=>String(s||'').trim().toLowerCase();
+const rl=r=>(r&&r.role)||'Teacher';
+const needsSub=(l,r)=>l!=='Primary'&&(r||'Teacher')==='Teacher';
+const loc=l=>l.c+(l.s?' ('+l.s+')':'');
+const wantsLoc=(a,b)=>a.wants.some(w=>w.c===b.cur.c&&(!w.s||norm(w.s)===norm(b.cur.s)));
+function subjOK(a,b){
+ if(!needsSub(a.level,a.role))return true;
+ const x=(a.subs||[]).map(norm),y=(b.subs||[]).map(norm),mode=a.subMode||'both';
+ if(mode==='one')return x.some(s=>y.includes(s));
+ if(mode==='must')return !!a.subMust&&y.includes(norm(a.subMust));
+ return x.length>0&&x.every(s=>y.includes(s));
+}
+const edge=(a,b)=>!!a&&!!b&&a!==b&&a.level===b.level&&rl(a)===rl(b)&&wantsLoc(a,b)&&subjOK(a,b);
+const gidOf=m=>m.slice().sort().join('_');
+function findGroups(req){
+ const ks=Object.keys(req).sort(),out={},seen={},res=[];
+ ks.forEach(a=>{out[a]=ks.filter(b=>edge(req[a],req[b]))});
+ ks.forEach(a=>out[a].forEach(b=>{if(a<b&&out[b].includes(a)){const id=gidOf([a,b]);if(!seen[id]){seen[id]=1;res.push({id:id,members:[a,b],cycle:null,n:2})}}}));
+ ks.forEach(a=>out[a].forEach(b=>out[b].forEach(c=>{if(c!==a&&c!==b&&a<b&&a<c&&out[c].includes(a)){const id=gidOf([a,b,c]);if(!seen[id]){seen[id]=1;res.push({id:id,members:[a,b,c].sort(),cycle:[a,b,c],n:3})}}})));
+ return res;
+}
+function info(a,b){
+ const x=(a.subs||[]).map(norm),y=(b.subs||[]).map(norm);
+ const ex=(p,r)=>p.wants.some(w=>w.c===r.cur.c&&w.s&&norm(w.s)===norm(r.cur.s));
+ return {shared:(a.subs||[]).filter(s=>y.includes(norm(s))),full:x.length>0&&x.length===y.length&&x.every(s=>y.includes(s)),sub:ex(a,b)&&ex(b,a)};
+}
+function nearInfo(a,b){
+ if(!a||!b||a===b||a.level!==b.level||rl(a)!==rl(b))return null;
+ const w1=wantsLoc(a,b),w2=wantsLoc(b,a),s1=subjOK(a,b),s2=subjOK(b,a),fails=[];
+ if(!w1)fails.push({t:'loc',who:'a'});
+ if(!w2)fails.push({t:'loc',who:'b'});
+ if(!s1)fails.push({t:'sub',who:'a'});
+ if(!s2)fails.push({t:'sub',who:'b'});
+ if(fails.length!==1)return null;
+ const f=fails[0],p=f.who==='a'?a:b,q=f.who==='a'?b:a;
+ if(f.t==='loc')return {gap:'loc',who:f.who,county:p.wants.some(w=>w.c===q.cur.c),fix:q.cur};
+ const qs=(q.subs||[]).map(norm),shared=(p.subs||[]).filter(x=>qs.includes(norm(x)));
+ if(!shared.length)return null;
+ return {gap:'sub',who:f.who,shared:shared};
+}
+function nearMatches(req){
+ const ks=Object.keys(req).sort(),out=[];
+ for(let i=0;i<ks.length;i++)for(let j=i+1;j<ks.length;j++){const n=nearInfo(req[ks[i]],req[ks[j]]);if(n){n.a=ks[i];n.b=ks[j];out.push(n)}}
+ return out;
+}
+const REGIONS={
+ 'Nairobi':['Nairobi'],
+ 'Central':['Kiambu','Murang’a','Nyandarua','Nyeri','Kirinyaga'],
+ 'Coast':['Mombasa','Kwale','Kilifi','Tana River','Lamu','Taita-Taveta'],
+ 'Upper Eastern':['Meru','Tharaka-Nithi','Embu','Isiolo','Marsabit'],
+ 'Lower Eastern':['Machakos','Makueni','Kitui'],
+ 'North Eastern':['Garissa','Wajir','Mandera'],
+ 'Nyanza':['Kisumu','Siaya','Homa Bay','Migori','Kisii','Nyamira'],
+ 'Western':['Kakamega','Vihiga','Bungoma','Busia'],
+ 'North Rift':['Turkana','West Pokot','Samburu','Trans Nzoia','Uasin Gishu','Elgeyo-Marakwet','Nandi','Baringo'],
+ 'South-West Rift':['Kericho','Bomet','Narok'],
+ 'Central and South Rift':['Nakuru','Laikipia','Kajiado']
+};
+const regOf={};Object.keys(REGIONS).forEach(r=>REGIONS[r].forEach(c=>{regOf[c]=r}));
+function regionFit(p,q){
+ const rq=regOf[q.cur.c];
+ if(!rq||regOf[p.cur.c]===rq)return false;
+ return p.wants.some(w=>regOf[w.c]===rq);
+}
+function link3(p,q){
+ if(!p||!q||p===q||p.level!==q.level||rl(p)!==rl(q)||!subjOK(p,q))return null;
+ if(wantsLoc(p,q))return {k:'fit'};
+ if(p.wants.some(w=>w.c===q.cur.c))return {k:'subcounty'};
+ if(regionFit(p,q))return {k:'region'};
+ return null;
+}
+function near3(req){
+ const ks=Object.keys(req).sort(),out={},res=[],seen={};
+ findGroups(req).forEach(g=>{seen[g.id]=1});
+ ks.forEach(a=>{out[a]={};ks.forEach(b=>{const l=link3(req[a],req[b]);if(l)out[a][b]=l})});
+ ks.forEach(a=>Object.keys(out[a]).forEach(b=>Object.keys(out[b]).forEach(c=>{
+  if(c===a||c===b||!(a<b&&a<c)||!out[c][a])return;
+  const id=gidOf([a,b,c]);if(seen[id])return;
+  const links=[{f:a,t:b,l:out[a][b]},{f:b,t:c,l:out[b][c]},{f:c,t:a,l:out[c][a]}];
+  const gaps=links.filter(x=>x.l.k!=='fit');
+  if(gaps.length!==1)return;
+  seen[id]=1;
+  res.push({id:id,cycle:[a,b,c],gap:{who:gaps[0].f,to:gaps[0].t,kind:gaps[0].l.k}});
+ })));
+ return res;
+}
+/*ENDCORE*/
+
+let touched=false,uid=null,isAdmin=false,tab='me',form=null,msg='',unsubs=[],firstReq=true,firstPay=true,pendingConsent=false;
+let S={req:{},con:{},acc:{},pay:{},set:{},rev:null,me:null};
+const $=i=>document.getElementById(i);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const first=n=>String(n||'').trim().split(/\s+/)[0]||'Teacher';
+const roleName=r=>(ROLES.filter(x=>x[0]===(r||'Teacher'))[0]||ROLES[0])[1];
+const fmt=t=>new Date(t).toLocaleString('en-KE',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+const left=ms=>{const h=Math.floor(ms/3600000),m=Math.floor(ms%3600000/60000);return h+'h '+m+'m'};
+const HOURS=()=>+(S.set.main&&S.set.main.hours)||72;
+const fee=()=>S.set.main&&+S.set.main.fee>0?+S.set.main.fee:0;
+
+const NOTICE='<div class="note"><b>1. Sharing of your details</b>Your full name, school and phone number stay private. They are shown only to the teacher(s) you are matched with, and only after <u>everyone</u> in the match has paid and the admin has confirmed it. If any person has not paid, none of your details are shown to anyone.</div>'+
+'<div class="note"><b>2. Your responsibility</b>After you are matched and have each other’s phone numbers, it is <u>your</u> responsibility to submit your swap request to TSC. The developer of this app does not submit swap or transfer requests for you and bears no responsibility for doing so. Do not post your TSC number in this app. Share it privately when you submit to TSC.</div>'+
+'<div class="note"><b>3. Fees</b>TSC does not charge any fee for swap or transfer requests. The amount charged by this system is a matching fee to find you a swap mate. You pay nothing until you agree to a match.</div>'+
+'<div class="note"><b>4. No guarantee</b>The developer does not guarantee that TSC will approve your swap request and has no influence over TSC’s decisions.</div>'+
+'<div class="note"><b>5. Your data and your rights</b>You can delete your account and details at any time from the My request tab. We then keep only an anonymous payment record. <a href="tsk32-privacy.html" style="color:var(--acc)">Read the privacy page</a>.</div>';
+$('notice1').innerHTML=NOTICE;$('notice2').innerHTML=NOTICE;
+
+/* ---- groups, payments, states ---- */
+const P=g=>S.pay[g.id]||{};
+const paidMap=g=>P(g).paidAt||{};
+const paidN=g=>g.members.filter(u=>paidMap(g)[u]).length;
+function agreed(u,g){const a=S.acc[u]||{};return (a.grp||[]).includes(g.id)||(g.n===2&&(a.ids||[]).includes(g.members.find(x=>x!==u)))}
+const allAgreed=g=>g.members.every(u=>agreed(u,g));
+function deadline(g){const ts=g.members.map(u=>paidMap(g)[u]).filter(Boolean);return ts.length&&ts.length<g.n?Math.min.apply(null,ts)+HOURS()*3600000:0}
+function gState(g){
+ if(P(g).cancelled)return'cancelled';
+ if(paidN(g)===g.n)return'paid';
+ const dl=deadline(g);
+ if(dl)return dl<Date.now()?'overdue':(dl-Date.now()<=864e5?'due24':'half');
+ if(allAgreed(g))return'agreed';
+ return g.members.some(u=>agreed(u,g))?'one':'possible';
+}
+const STATE={possible:'Possible match, nobody agreed yet',one:'Some have agreed',agreed:'Everyone agreed, no payment yet',half:'Some have paid, others still have time',due24:'Due within 24 hours',overdue:'OVERDUE: refund needed',paid:'All paid, contacts released',cancelled:'Cancelled'};
+function allGroups(){
+ const gs=findGroups(S.req),have={};gs.forEach(g=>{have[g.id]=1});
+ Object.keys(S.pay).forEach(id=>{if(!have[id]){const m=id.split('_');if(m.every(u=>S.req[u]))gs.push({id:id,members:m,cycle:null,n:m.length,stale:true})}});
+ return gs;
+}
+const myGroups=()=>allGroups().filter(g=>g.members.includes(uid));
+function flagged(){const out=[];allGroups().forEach(g=>{const s=gState(g);if(s==='overdue'||s==='due24')out.push({g:g,st:s,dl:deadline(g)})});return out}
+const seenAt=()=>{try{return +(localStorage.getItem('tsk-seen')||0)}catch(x){return 0}};
+const newReqs=()=>{const s=seenAt();return Object.keys(S.req).filter(k=>k!==uid&&(S.req[k].at||0)>s)};
+function notify(t,b){try{if(!('Notification' in window)||Notification.permission!=='granted')return;if(navigator.serviceWorker&&navigator.serviceWorker.ready){navigator.serviceWorker.ready.then(r=>r.showNotification(t,{body:b,icon:'tsk32-icon-192.png'}))}else{new Notification(t,{body:b})}}catch(x){}}
+const alerted=new Set();
+function mySeen(){try{return JSON.parse(localStorage.getItem('tsk-g')||'[]')}catch(x){return[]}}
+function checkAlerts(){
+ if(!uid)return;
+ flagged().forEach(x=>{
+  if(isAdmin&&!alerted.has('A'+x.g.id+x.st)){alerted.add('A'+x.g.id+x.st);notify(x.st==='over'||x.st==='overdue'?'Swap payment overdue':'Swap payment due within 24 hours','Open the Admin tab.')}
+  if(x.g.members.includes(uid)&&!paidMap(x.g)[uid]&&!alerted.has('T'+x.g.id+x.st)){alerted.add('T'+x.g.id+x.st);notify(x.st==='overdue'?'Payment deadline passed':'Less than 24 hours left','Pay your matching fee or the swap is cancelled.')}
+ });
+ if(S.req[uid]){
+  const seen=mySeen();let ch=false;
+  myGroups().forEach(g=>{if(!g.stale&&!seen.includes(g.id)&&['possible','one'].includes(gState(g))){seen.push(g.id);ch=true;notify(g.n===3?'New 3-way swap found':'New swap mate found','Open Matches. You pay nothing until you agree.')}});
+  if(ch){try{localStorage.setItem('tsk-g',JSON.stringify(seen))}catch(x){}}
+ }
+}
+
+/* ---- sub-county selector ---- */
+function subSel(id,county,val,isOther,anyLabel){
+ const list=subsOf(county),custom=isOther||(val&&!list.some(s=>norm(s)===norm(val)));
+ return '<select id="'+id+'"><option value="">'+anyLabel+'</option>'+list.map(s=>'<option'+(!custom&&norm(s)===norm(val)?' selected':'')+'>'+esc(s)+'</option>').join('')+'<option value="__other"'+(custom?' selected':'')+'>Other (not in this list)</option></select>'+(custom?'<input id="'+id+'o" placeholder="Type the sub-county" value="'+esc(val)+'" autocomplete="off" style="margin-top:6px">':'');
+}
+const chipsHtml=(arr,kind)=>arr.map((t,i)=>'<span class="chip">'+esc(typeof t==='string'?t:loc(t))+'<button data-k="'+kind+'" data-i="'+i+'" aria-label="Remove">✕</button></span>').join('');
+function customSubs(level){const known=(SUBJ[level]||[]).map(norm),o={};Object.keys(S.req).forEach(k=>{const r=S.req[k];if(r.level===level&&r.subs)r.subs.forEach(x=>{if(!known.includes(norm(x)))o[norm(x)]=x})});return Object.keys(o).sort().map(k=>o[k])}
+function cleanSubject(t,level){
+ let v=String(t||'').replace(/\s+/g,' ').trim();
+ if(v.length<2||v.length>40||!/^[A-Za-z0-9 &'’().\/-]+$/.test(v))return '';
+ const all=(SUBJ[level]||[]).concat(customSubs(level)),hit=all.filter(x=>norm(x)===norm(v))[0];
+ return hit||v.split(' ').map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(' ');
+}
+const prefText=r=>!needsSub(r.level,r.role)?'':(r.subMode==='one'?'One matching subject is enough':(r.subMode==='must'?'Must match: '+(r.subMust||'?'):'Both subjects must match'));
+function postLine(r){return '<b>'+esc(first(r.name))+'</b> · '+esc(rl(r)==='Teacher'?r.level+' teacher':roleName(rl(r))+', '+r.level)}
+function postDetail(r){return '<div class="meta">'+(r.subs&&r.subs.length?esc(r.subs.join(', '))+' · '+esc(prefText(r))+'<br>':'')+'In: '+esc(loc(r.cur))+'<br>Wants: '+esc(r.wants.map(loc).join(', '))+'</div>'}
+
+/* ---- My request ---- */
+let dmsg='';
+function deleteBlock(u){
+ const gs=allGroups().filter(g=>g.members.includes(u));
+ for(const g of gs){
+  const s=gState(g),p=P(g);
+  if(['half','due24','overdue'].includes(s))return 'A payment is in progress in a swap. Ask the admin to resolve it first.';
+  if(s==='cancelled'&&paidMap(g)[u]&&!(p.refunded||{})[u])return 'A refund is still pending. Wait until it is marked as sent.';
+ }
+ return '';
+}
+function delCard(){
+ return '<div class="card"><h2>Delete my account</h2><p class="meta">This removes your request, name, phone, school, email record and login. We keep only an anonymous payment record (amount, date and refund status) for accounting and disputes. Details already shared with a confirmed swap mate cannot be taken back. <a href="tsk32-privacy.html" style="color:var(--acc)">Read the privacy page</a>.</p>'+
+ '<div class="err" id="d-err" role="alert">'+esc(dmsg)+'</div>'+
+ '<label for="d-pw">Your password</label><input id="d-pw" type="password" autocomplete="current-password">'+
+ '<label for="d-word">Type DELETE to confirm</label><input id="d-word" autocomplete="off">'+
+ '<button class="btn" id="d-go" style="background:var(--bad);color:#17302A">Delete my account permanently</button></div>';
+}
+const purged=new Set();
+function purgeDeleted(){if(!isAdmin)return;Object.keys(S.con).forEach(k=>{if((S.con[k]||{}).deleted===true&&!purged.has(k)){purged.add(k);deleteDoc(doc(db,'reveals',k)).catch(()=>{})}})}
+function drawMe(){
+ const r=S.req[uid],c=S.me||{};
+ if(!form)form=r?{name:c.fullName||r.name,role:r.role||'Teacher',level:r.level,subs:r.subs.slice(),subMode:r.subMode||'both',subMust:r.subMust||'',c:r.cur.c,s:r.cur.s||'',sOther:false,school:c.school||'',wants:r.wants.slice(),phone:c.phone||'',wc:'',ws:'',wsOther:false,ok:false,subOther:false,subText:''}:{name:'',role:'Teacher',level:'Primary',subs:[],subMode:'both',subMust:'',c:'Nairobi',s:'',sOther:false,school:c.school||'',wants:[],phone:c.phone||'',wc:'',ws:'',wsOther:false,ok:false,subOther:false,subText:''};
+ const lvls=form.role==='Teacher'?LEVELS:['Primary','Secondary','TTC'];
+ const co=COUNTIES.map(x=>'<option'+(x===form.c?' selected':'')+'>'+esc(x)+'</option>').join('');
+ const wo='<option value="">County…</option>'+COUNTIES.map(x=>'<option'+(x===form.wc?' selected':'')+'>'+esc(x)+'</option>').join('');
+ const ro=ROLES.map(x=>'<option value="'+x[0]+'"'+(x[0]===form.role?' selected':'')+'>'+esc(x[1])+'</option>').join('');
+ const lo=lvls.map(l=>'<option'+(l===form.level?' selected':'')+'>'+esc(l)+'</option>').join('');
+ let so='';
+ if(needsSub(form.level,form.role)){
+  so='<label for="f-sub">Subject combination (add each subject you teach)</label><select id="f-sub"><option value="">Add a subject…</option>'+SUBJ[form.level].map(s=>'<option>'+esc(s)+'</option>').join('')+customSubs(form.level).map(s=>'<option>'+esc(s)+'</option>').join('')+'<option value="__other">Other: my subject is not listed</option></select>'+(form.subOther?'<div class="row" style="margin-top:6px"><input id="f-sub2" placeholder="Type your subject" value="'+esc(form.subText)+'" autocomplete="off"><button class="ghost" id="f-addsub" style="margin:0;flex:none">Add subject</button></div><p class="meta">Spell it the way teachers usually write it, for example Fine Art or Electricity. Others who teach it can then pick it from the list, so you can match.</p>':'')+'<div class="chips">'+chipsHtml(form.subs,'sub')+'</div>'+
+  '<label for="f-sm">Subject matching</label><select id="f-sm"><option value="both"'+(form.subMode==='both'?' selected':'')+'>Both my subjects must match (default)</option><option value="one"'+(form.subMode==='one'?' selected':'')+'>One matching subject is enough</option><option value="must"'+(form.subMode==='must'?' selected':'')+'>A specific subject must match</option></select>'+
+  (form.subMode==='must'?'<label for="f-smu">Which subject must match?</label><select id="f-smu"><option value="">Choose…</option>'+form.subs.map(s=>'<option'+(s===form.subMust?' selected':'')+'>'+esc(s)+'</option>').join('')+'</select>':'');
+ }else if(form.role!=='Teacher'){so='<p class="meta">Heads and deputies are matched by office only, so no subjects are needed. Junior secondary schools are hosted in primary schools, so choose Primary for them.</p>'}
+ const consent=c.consentAt&&(c.consentVer||0)>=CONSENT_VER?'<p class="meta">You agreed to the sharing terms on '+esc(fmt(c.consentAt))+'.</p>':'<label class="chk"><input type="checkbox" id="f-ok"'+(form.ok?' checked':'')+'><span>I consent to my full name, school and phone number being shared with my matched swap mate(s) once all payments are confirmed. I understand it is my responsibility to submit my swap request to TSC, and that approval is not guaranteed.</span></label>';
+ $('v-me').innerHTML='<div class="card"><h2>'+(r?'Update my request':'Post my swap request')+'</h2>'+
+ '<p class="meta">Other teachers will see only your first name, post, subjects and locations. Your full name, school and phone stay private.</p>'+
+ '<label for="f-name">Your full name (private)</label><input id="f-name" value="'+esc(form.name)+'" autocomplete="off">'+
+ '<label for="f-role">My post</label><select id="f-role">'+ro+'</select>'+
+ '<label for="f-level">School level</label><select id="f-level">'+lo+'</select>'+so+
+ '<label for="f-c">Where I am now (county)</label><select id="f-c">'+co+'</select>'+
+ '<label for="f-s">My sub-county</label>'+subSel('f-s',form.c,form.s,form.sOther,'Not sure of my sub-county')+
+ '<label for="f-sch">My school (private)</label><input id="f-sch" value="'+esc(form.school)+'" autocomplete="off">'+
+ '<label for="f-wc">Where I want to go (add one or more)</label><select id="f-wc">'+wo+'</select>'+
+ '<label for="f-ws" style="font-weight:600">Sub-county I want</label>'+subSel('f-ws',form.wc,form.ws,form.wsOther,'Any sub-county')+
+ '<button class="ghost" id="f-addw">Add destination</button><div class="chips">'+chipsHtml(form.wants,'want')+'</div>'+
+ '<label for="f-ph">Phone or WhatsApp (private)</label><input id="f-ph" inputmode="tel" value="'+esc(form.phone)+'" autocomplete="off" placeholder="07…">'+
+ consent+
+ '<div class="err" id="f-err" role="alert">'+esc(msg)+'</div><button class="btn" id="f-save">'+(r?'Save changes':'Post request')+'</button>'+
+ (r?'<button class="ghost" id="f-del" style="margin-top:14px">Remove my request</button>':'')+'</div>'+delCard();
+}
+function grab(){
+ if(!$('f-name'))return;
+ form.name=$('f-name').value;form.role=$('f-role').value;form.level=$('f-level').value;form.c=$('f-c').value;form.phone=$('f-ph').value;form.school=$('f-sch').value;form.wc=$('f-wc').value;
+ if($('f-sm'))form.subMode=$('f-sm').value;
+ if($('f-smu'))form.subMust=$('f-smu').value;
+ if($('f-ok'))form.ok=$('f-ok').checked;
+ if($('f-sub2'))form.subText=$('f-sub2').value;
+ const s=$('f-s').value;form.sOther=s==='__other';form.s=form.sOther?($('f-so')?$('f-so').value:''):s;
+ const w=$('f-ws').value;form.wsOther=w==='__other';form.ws=form.wsOther?($('f-wso')?$('f-wso').value:''):w;
+}
+
+/* ---- Board ---- */
+let bLv='',bIn='',bTo='',bQ='';
+function drawBoard(){
+ const co=v=>'<option value="">Any county</option>'+COUNTIES.map(x=>'<option'+(x===v?' selected':'')+'>'+esc(x)+'</option>').join('');
+ $('v-bd').innerHTML='<div class="card"><h2>Swap board</h2><p class="meta">Everyone’s requests, with private details hidden. You see first names, posts, subjects and locations only.</p>'+
+ '<select id="b-lv"><option value="">All levels</option>'+LEVELS.map(l=>'<option'+(bLv===l?' selected':'')+'>'+l+'</option>').join('')+'</select>'+
+ '<label for="b-in" style="font-weight:600">They are in</label><select id="b-in">'+co(bIn)+'</select>'+
+ '<label for="b-to" style="font-weight:600">They want</label><select id="b-to">'+co(bTo)+'</select>'+
+ '<input id="b-q" placeholder="Search a subject or sub-county…" value="'+esc(bQ)+'" style="margin-top:8px"></div><div id="b-list"></div>';
+ boardList();
+}
+function boardList(){
+ const el=$('b-list');if(!el)return;
+ const me=S.req[uid],mates={};
+ myGroups().forEach(g=>g.members.forEach(u=>{if(u!==uid)mates[u]=g.n}));
+ const q=norm(bQ);
+ const ks=Object.keys(S.req).filter(k=>{
+  if(k===uid)return false;const r=S.req[k];
+  if(bLv&&r.level!==bLv)return false;
+  if(bIn&&r.cur.c!==bIn)return false;
+  if(bTo&&!r.wants.some(w=>w.c===bTo))return false;
+  if(q&&!norm((r.subs||[]).join(' ')+' '+loc(r.cur)+' '+r.wants.map(loc).join(' ')).includes(q))return false;
+  return true;
+ }).sort((x,y)=>(S.req[y].at||0)-(S.req[x].at||0)).slice(0,100);
+ el.innerHTML='<div class="card"><h2>Requests ('+ks.length+')</h2>'+(ks.length?ks.map(k=>{const r=S.req[k];return '<div class="item">'+(mates[k]?'<span class="tag ok">'+(mates[k]===3?'Part of a 3-way match with you':'Matches you')+'</span><br>':'')+postLine(r)+postDetail(r)+'</div>'}).join(''):'<p class="meta">No requests match your filters.</p>')+'</div>';
+}
+
+/* ---- Matches (teacher) ---- */
+function drawMt(){
+ const me=S.req[uid];
+ if(!me){$('v-mt').innerHTML='<div class="card meta">Post your request first. Matches appear here.</div>';return}
+ const gs=myGroups(),f=fee(),st=S.set.main||{};
+ let h='<div class="card"><h2>My matches</h2><p class="meta">You pay nothing until you agree to a match. '+(f?'Matching fee: KES '+f+', paid by each person in the match. Pay to: '+esc(st.till||'(the admin will tell you)')+', using your registered phone number as the reference. Once one of you pays, the others have '+HOURS()+' hours. If anyone does not pay in time, the swap is cancelled and those who paid are refunded. Your details are shown to the others only after everyone has paid.':'The admin has not set a matching fee yet.')+'</p>';
+ if(!gs.length)h+='<p class="meta">No match yet. For two people, you must each want the other’s county (and sub-county if you named one), at the same level and post, with subjects that fit your matching rule. For three people, the swap goes in a circle: you go to the second person’s school, the second goes to the third person’s, and the third comes to yours.</p>';
+ gs.forEach(g=>{
+  const s=gState(g),p=P(g),pa=p.paidAt||{},iPaid=!!pa[uid],np=paidN(g),dl=deadline(g),can=!!p.cancelled,mine=agreed(uid,g);
+  const others=g.members.filter(u=>u!==uid&&S.req[u]);
+  const when=dl?'by '+fmt(dl)+(dl>Date.now()?' ('+left(dl-Date.now())+' left)':' (time is up)'):'';
+  h+='<div class="item"><div><span class="tag">'+(g.n===3?'3-way swap':'2-way swap')+'</span>'+(allAgreed(g)?'<span class="tag ok">Everyone agreed</span>':'')+'</div>';
+  others.forEach(u=>{const r=S.req[u];h+='<div style="margin-top:6px">'+postLine(r)+postDetail(r)+'</div>'});
+  if(g.n===3&&g.cycle){const i=g.cycle.indexOf(uid),nx=S.req[g.cycle[(i+1)%3]],th=S.req[g.cycle[(i+2)%3]];if(nx&&th)h+='<div class="meta" style="margin-top:6px">How it works: you move to '+esc(loc(nx.cur))+'. That teacher moves to '+esc(loc(th.cur))+'. The third teacher moves to your place in '+esc(loc(S.req[uid].cur))+'.</div>'}
+  if(g.n===2&&others[0]){const q=info(S.req[uid],others[0]);if(q.shared.length)h+='<div class="meta">Shared subjects: '+esc(q.shared.join(', '))+(q.full?' (full combination)':'')+'</div>'}
+  if(can)h+='<div class="box warn"><b>Cancelled.</b> The payment deadline passed. '+(iPaid?'You paid, so you are due a refund of KES '+f+(p.refunded&&p.refunded[uid]?'. The admin has marked it as sent.':'. The admin will send it.'):'You can look for another match.')+'</div>';
+  else if(s==='paid'){const rv=S.rev&&S.rev.groups&&S.rev.groups[g.id];h+=rv?'<div class="box"><b>Swap confirmed.</b> Your swap mate'+(g.n===3?'s':'')+':'+(rv.partners||[]).map(x=>'<br>• '+esc(x.name)+', '+esc(x.phone||'no number')+(x.school?', '+esc(x.school):'')).join('')+'<br><span class="meta">Now each of you submits the swap request to TSC yourselves. Share your TSC number privately with them when you do.</span></div>':'<div class="box">Everyone has paid. The admin will release the contacts shortly.</div>'}
+  else if(iPaid)h+='<div class="box">You have paid ('+np+' of '+g.n+' paid). The others must pay '+when+'. If they do not, the swap is cancelled and you are refunded. None of your details have been shown to them.</div>';
+  else if(np>0&&mine)h+='<div class="box warn"><b>'+np+' of '+g.n+' have paid.</b> Pay KES '+f+' '+when+'. If you do not, the swap is cancelled and they are refunded.</div>';
+  else if(np>0)h+='<div class="box warn"><b>'+np+' of '+g.n+' have paid</b> after agreeing. To join, agree below and pay KES '+f+' '+when+'.</div><button class="ghost" data-a="acc" data-g="'+esc(g.id)+'">Agree to this swap</button>';
+  else if(mine)h+='<div class="box meta">You agreed. '+(allAgreed(g)?'Everyone agreed. Each of you now pays KES '+f+'.':'Waiting for the other'+(g.n===3?'s':'')+' to agree.')+'</div>';
+  else h+='<button class="ghost" data-a="acc" data-g="'+esc(g.id)+'">Agree to this swap'+(f?' (fee KES '+f+')':'')+'</button>';
+  h+='</div>';
+ });
+ $('v-mt').innerHTML=h+'</div>';
+}
+
+/* ---- Admin ---- */
+let adTab='sum',adQ='',adLv='';
+const people=()=>{const o={};Object.keys(S.con).forEach(k=>{if(!(S.con[k]||{}).deleted)o[k]=1});Object.keys(S.req).forEach(k=>o[k]=1);return Object.keys(o)};
+const nameOf=u=>(S.con[u]||{}).fullName||first((S.req[u]||{}).name);
+function mailLink(g){
+ const to=g.members.map(u=>(S.con[u]||{}).email).filter(Boolean);
+ const body='Hello,\n\nThe Teacher Swaps Kenya system has found a possible '+(g.n===3?'three-way ':'')+'swap match for you. Please open the app and check the Matches tab: '+location.origin+location.pathname+'\n\nYou pay nothing until you agree to the match.\n\nRegards,\nTeacher Swaps Kenya';
+ return 'mailto:?bcc='+encodeURIComponent(to.join(','))+'&subject='+encodeURIComponent('Possible swap match found for you')+'&body='+encodeURIComponent(body);
+}
+function drawAd(){
+ const tabs=[['sum','Summary'],['tea','Teachers'],['req','Requests'],['mat','Matches'],['near','Near'],['pay','Payments'],['set','Settings']];
+ let h='<div class="chips" style="margin:0 0 12px">'+tabs.map(t=>'<button class="ghost" style="margin:0;'+(adTab===t[0]?'background:var(--acc);color:var(--acc-ink)':'')+'" data-at="'+t[0]+'">'+t[1]+'</button>').join('')+'</div>';
+ if(adTab==='tea'||adTab==='req'||adTab==='mat'||adTab==='near'){h+='<input id="ad-q" placeholder="Search name, county, phone…" value="'+esc(adQ)+'">'+(adTab!=='tea'?'<select id="ad-lv" style="margin-top:8px"><option value="">All levels</option>'+LEVELS.map(l=>'<option'+(adLv===l?' selected':'')+'>'+l+'</option>').join('')+'</select>':'')}
+ $('v-ad').innerHTML=h+'<div id="ad-list"></div>';drawList();
+}
+function sumHtml(){
+ const f=fee(),gs=allGroups(),fl=flagged(),nr=newReqs(),cnt=s=>gs.filter(g=>gState(g)===s).length;
+ let paid=0,ref=0;Object.keys(S.pay).forEach(id=>{const q=S.pay[id];Object.keys(q.paidAt||{}).forEach(u=>{paid++;if((q.refunded||{})[u])ref++})});
+ const al=fl.map(x=>{const g=x.g,un=g.members.filter(u=>!paidMap(g)[u]),pd=g.members.filter(u=>paidMap(g)[u]);return x.st==='overdue'?'<div class="box warn"><b>OVERDUE.</b> '+esc(un.map(nameOf).join(', '))+' did not pay. Refund '+esc(pd.map(u=>nameOf(u)+' ('+((S.con[u]||{}).phone||'no number')+')').join(', '))+', then open Payments.</div>':'<div class="box"><b>Due within 24 hours.</b> '+esc(un.map(nameOf).join(', '))+' must pay by '+fmt(x.dl)+'.</div>'}).join('')+(nr.length?'<div class="box"><b>'+nr.length+' new request'+(nr.length>1?'s':'')+'.</b> '+esc(nr.map(k=>first(S.req[k].name)).join(', '))+'<br><button class="ghost" id="a-seen">Mark all as seen</button></div>':'');
+ const row=(a,b)=>'<div class="item"><div class="row"><span>'+a+'</span><b style="text-align:right">'+b+'</b></div></div>';
+ return '<div class="card"><h2>Alerts</h2>'+(al||'<p class="meta">No alerts right now.</p>')+'</div><div class="card"><h2>Overview</h2>'+
+ row('Registered accounts',people().length)+row('Swap requests',Object.keys(S.req).length)+row('Possible 2-way matches',gs.filter(g=>g.n===2&&['possible','one'].includes(gState(g))).length)+row('Near matches (one gap)',nearMatches(S.req).length)+row('Possible 3-way matches',gs.filter(g=>g.n===3&&['possible','one'].includes(gState(g))).length)+row('Everyone agreed, awaiting payment',cnt('agreed'))+row('Some paid, others have time',cnt('half')+cnt('due24'))+row('Overdue',cnt('overdue'))+row('All paid',cnt('paid'))+row('Cancelled',cnt('cancelled'))+row('Collected after refunds','KES '+((paid-ref)*f))+'</div>';
+}
+function setHtml(){const st=S.set.main||{};return '<div class="card"><h2>Matching fee</h2><p class="meta">Set once. It applies to every swap, and each person in a swap pays it.</p><label for="a-fee">Fee per person (KES)</label><input id="a-fee" inputmode="numeric" value="'+esc(st.fee||'')+'"><label for="a-till">How teachers pay (M-Pesa till, paybill or number)</label><input id="a-till" value="'+esc(st.till||'')+'"><label for="a-hrs">Hours the others have to pay after the first payment</label><input id="a-hrs" inputmode="numeric" value="'+esc(st.hours||72)+'"><button class="btn" id="a-save">Save settings</button></div>'}
+function payHtml(){
+ const f=fee(),gs=allGroups().filter(g=>['agreed','half','due24','overdue','paid','cancelled'].includes(gState(g))||Object.keys(P(g)).length);
+ let h='<div class="card"><h2>Payments and refunds</h2><p class="meta">You confirm payments yourself in M-Pesa. Mark each person paid. Contacts are released only when everyone in the swap has paid.</p>';
+ if(!gs.length)h+='<p class="meta">No agreed swaps yet.</p>';
+ gs.forEach(g=>{
+  const q=P(g),pa=q.paidAt||{},can=!!q.cancelled,dl=deadline(g),s=gState(g);
+  h+='<div class="item"><div class="meta">'+(g.n===3?'3-way':'2-way')+' · '+esc(S.req[g.members[0]].level)+' · '+esc(STATE[s])+'</div>';
+  g.members.forEach(u=>{const c=S.con[u]||{};h+='<div class="meta"><b>'+esc(nameOf(u))+'</b> ('+esc(loc(S.req[u].cur))+', '+esc(c.phone||'no number')+(c.school?', '+esc(c.school):'')+'): '+(pa[u]?'paid '+fmt(pa[u])+((q.refunded||{})[u]?' · refunded':''):'not paid')+'</div>'+(!pa[u]&&!can?'<button class="ghost" data-a="pay" data-g="'+esc(g.id)+'" data-m="'+g.members.join(',')+'" data-u="'+u+'">Mark '+esc(nameOf(u))+' paid</button>':'')});
+  const payers=g.members.filter(u=>pa[u]&&!(q.refunded||{})[u]);
+  if(!can&&dl&&dl<Date.now())h+='<div class="box warn">Deadline passed. Send KES '+f+' back to each person who paid, then tap their button.</div>';
+  else if(!can&&dl)h+='<div class="meta">Remaining payments due by '+fmt(dl)+' ('+left(dl-Date.now())+' left).</div>';
+  if((can||(dl&&dl<Date.now()))&&payers.length)payers.forEach(u=>{h+='<button class="ghost" data-a="refund" data-g="'+esc(g.id)+'" data-u="'+u+'">I refunded '+esc(nameOf(u))+(can?'':', cancel swap')+'</button>'});
+  h+='</div>';
+ });
+ return h+'</div>';
+}
+function nearMail(n){
+ const to=[n.a,n.b].map(u=>(S.con[u]||{}).email).filter(Boolean);
+ const p=S.req[n.who==='a'?n.a:n.b],q=S.req[n.who==='a'?n.b:n.a];
+ const gapDetail=n.gap==='loc'
+  ?'One of you is currently in '+loc(q.cur)+', which is very close to the other\u2019s preferred destination.'
+  :'You share '+n.shared.join(', ')+' and only differ on the subject-matching rule (e.g. requiring both subjects vs. one matching subject).';
+ const body='Hello,\n\nYour swap request on Teacher Swaps Kenya is just one detail away from an automatic match!\n\n'+gapDetail+'\n\nOpen the app and check "My request" if you would genuinely consider adjusting your preferred destination or subject matching rule: '+location.origin+location.pathname+'\n\nNote: Only update your request if it is true for you and fits TSC\u2019s swap rules.\n\nRegards,\nTeacher Swaps Kenya';
+ return 'mailto:?bcc='+encodeURIComponent(to.join(','))+'&subject='+encodeURIComponent('Your swap request is one step away from a match')+'&body='+encodeURIComponent(body);
+}
+function nearMateBox(u,r){
+ const c=S.con[u]||{};
+ return '<div class="mate-card">'+
+  '<div><b>'+esc(nameOf(u))+'</b>'+(c.phone?' <span class="meta">('+esc(c.phone)+')</span>':'')+'</div>'+
+  '<div class="meta" style="margin-top:4px"><b>Current station:</b> '+esc(loc(r.cur))+(c.school?' — '+esc(c.school):'')+'</div>'+
+  '<div class="meta"><b>Applied destination(s):</b> '+esc(r.wants.map(loc).join(', '))+'</div>'+
+  (r.subs&&r.subs.length?'<div class="meta"><b>Subjects:</b> '+esc(r.subs.join(', '))+' ('+esc(prefText(r))+')</div>':'')+
+ '</div>';
+}
+function nearText(n){
+ const pUid=n.who==='a'?n.a:n.b,qUid=n.who==='a'?n.b:n.a;
+ const p=S.req[pUid],q=S.req[qUid];
+ const pn=nameOf(pUid),qn=nameOf(qUid);
+ if(n.gap==='loc'){
+  if(n.county){
+   return '<b>System suggestion to create a match:</b><br>'+
+    '• <b>'+esc(pn)+'</b> already applied for <b>'+esc(q.cur.c)+'</b> county, but restricted their sub-county choice, whereas <b>'+esc(qn)+'</b> is in <b>'+esc(loc(q.cur))+'</b>.<br>'+
+    '• <b>Action:</b> Ask <b>'+esc(pn)+'</b> to edit their request and add <b>'+esc(loc(q.cur))+'</b> (or choose <em>“Any sub-county”</em> in '+esc(q.cur.c)+').';
+  }
+  return '<b>System suggestion to create a match:</b><br>'+
+   '• <b>'+esc(qn)+'</b> wants <b>'+esc(pn)+'’s</b> station in <b>'+esc(loc(p.cur))+'</b>, but <b>'+esc(pn)+'</b> has not listed <b>'+esc(q.cur.c)+'</b> among their applied destinations.<br>'+
+   '• <b>Action:</b> Ask <b>'+esc(pn)+'</b> if they would consider adding <b>'+esc(loc(q.cur))+'</b> to their preferred destinations.';
+ }
+ return '<b>System suggestion to create a match:</b><br>'+
+  '• Both teachers match on location, level and post, and share <b>'+esc(n.shared.join(', '))+'</b>, but <b>'+esc(pn)+'</b> set their rule to <em>“'+esc(prefText(p))+'”</em>.<br>'+
+  '• <b>Action:</b> Ask <b>'+esc(pn)+'</b> to change their subject matching rule to <em>“One matching subject is enough”</em> (ensure the subject combination still meets TSC requirements).';
+}
+const near3Mail=x=>{
+ const to=x.cycle.map(u=>(S.con[u]||{}).email).filter(Boolean);
+ const body='Hello,\n\nYour swap request on Teacher Swaps Kenya is close to a three-way swap with two other teachers. One small change could unlock it.\n\nOpen the app and check \"My request\": '+location.origin+location.pathname+'\n\nNote: Only update your request if it is true for you and fits TSC\u2019s swap rules.\n\nRegards,\nTeacher Swaps Kenya';
+ return 'mailto:?bcc='+encodeURIComponent(to.join(','))+'&subject='+encodeURIComponent('Your swap request is close to a three-way match')+'&body='+encodeURIComponent(body);
+};
+function near3Card(x){
+ const R=u=>S.req[u],g=x.gap,p=R(g.who),q=R(g.to),pn=nameOf(g.who),qn=nameOf(g.to);
+ const A=R(x.cycle[0]);
+ const steps=x.cycle.map((u,i)=>{const nxt=x.cycle[(i+1)%3],isGap=(u===g.who);return '<div class="meta" style="margin-top:4px">'+(isGap?'\u26a0 ':'\u2713 ')+'<b>'+esc(nameOf(u))+'</b> moves to <b>'+esc(loc(R(nxt).cur))+'</b> ('+esc(nameOf(nxt))+'\u2019s place)'+(isGap?' <b>\u2014 not covered yet</b>':'')+'</div>'}).join('');
+ let sug;
+ if(g.kind==='subcounty'){
+  sug=q.cur.s
+   ?'\u2022 <b>'+esc(pn)+'</b> applied for <b>'+esc(q.cur.c)+'</b> county, but not for the sub-county where <b>'+esc(qn)+'</b> is, <b>'+esc(loc(q.cur))+'</b>.<br>\u2022 <b>Action:</b> Ask <b>'+esc(pn)+'</b> to add <b>'+esc(loc(q.cur))+'</b> (or choose <em>\u201cAny sub-county\u201d</em> in '+esc(q.cur.c)+').'
+   :'\u2022 <b>'+esc(qn)+'</b> did not give a sub-county, so <b>'+esc(pn)+'</b>\u2019s sub-county choice in <b>'+esc(q.cur.c)+'</b> cannot be checked.<br>\u2022 <b>Action:</b> Ask <b>'+esc(qn)+'</b> to add their sub-county.';
+ }else{
+  const d=p.wants.filter(w=>regOf[w.c]===regOf[q.cur.c])[0];
+  sug='\u2022 <b>'+esc(pn)+'</b> has not listed <b>'+esc(q.cur.c)+'</b>, but it is in the <b>'+esc(regOf[q.cur.c])+'</b> region, like their chosen destination <b>'+esc(d?d.c:'')+'</b>.<br>\u2022 <b>Action:</b> Ask <b>'+esc(pn)+'</b> if they would consider adding <b>'+esc(loc(q.cur))+'</b> to their preferred destinations.';
+ }
+ return '<div class="item">'+
+  '<span class="tag">3-way</span><span class="tag">One gap</span>'+
+  '<span class="tag">'+(g.kind==='subcounty'?'Sub-county gap':'Region gap')+'</span>'+
+  '<span class="tag ok">'+esc(A.level)+(rl(A)!=='Teacher'?' \u00b7 '+esc(rl(A)):'')+'</span>'+
+  x.cycle.map(u=>nearMateBox(u,R(u))).join('')+
+  '<div class="mate-card"><b>How the circle works</b>'+steps+'</div>'+
+  '<div class="suggest-box"><b>System suggestion to create a match:</b><br>'+sug+'</div>'+
+  '<a class="ghost" href="'+near3Mail(x)+'">Email all three teachers</a>'+
+ '</div>';
+}
+function near3Html(){
+ const q=norm(adQ);
+ const list=near3(S.req).filter(x=>{
+  const rs=x.cycle.map(u=>S.req[u]);
+  const hay=x.cycle.map((u,i)=>nameOf(u)+' '+loc(rs[i].cur)+' '+rs[i].wants.map(loc).join(' ')+' '+(rs[i].subs||[]).join(' ')).join(' ');
+  return (!adLv||rs[0].level===adLv)&&(!q||norm(hay).includes(q));
+ });
+ return '<div class="card"><h2>Near 3-way matches ('+list.length+')</h2><p class="meta">Circles of three teachers of the same level and post where two moves already fit and one move is a small step away. A county suggestion appears only when it is in the same region as a place the teacher already chose, and not in their own region.</p>'+(list.length?list.map(near3Card).join(''):'<p class="meta">No near 3-way matches right now.</p>')+'</div>';
+}
+function drawList(){
+ const el=$('ad-list');if(!el)return;
+ const q=norm(adQ);let h='';
+ if(adTab==='sum')h=sumHtml();
+ if(adTab==='set')h=setHtml();
+ if(adTab==='pay')h=payHtml();
+ if(adTab==='tea'){
+  const ks=people().filter(k=>{const r=S.req[k]||{},c=S.con[k]||{};return !q||norm([c.fullName,r.name,c.email,c.phone,c.school,r.cur&&r.cur.c,r.cur&&r.cur.s].join(' ')).includes(q)}).sort((x,y)=>String((S.con[y]||{}).joined||'').localeCompare(String((S.con[x]||{}).joined||'')));
+  h='<div class="card"><h2>Teachers ('+ks.length+')</h2>'+ks.map(k=>{const r=S.req[k]||{},c=S.con[k]||{};return '<div class="item"><b>'+esc(c.fullName||r.name||'No request yet')+'</b><div class="meta">'+esc(c.email||'no email')+' · '+esc(c.phone||'no phone')+(c.school?'<br>School: '+esc(c.school):'')+'<br>Joined '+esc(c.joined?new Date(c.joined).toLocaleDateString('en-KE'):'unknown')+(c.consentAt?' · consent '+esc(new Date(c.consentAt).toLocaleDateString('en-KE')):' · no consent recorded')+(r.level?'<br>'+esc(rl(r)!=='Teacher'?rl(r)+' · ':'')+esc(r.level)+' · '+esc(loc(r.cur)):'')+'</div><button class="ghost" data-a="deldata" data-u="'+k+'">Delete this person’s details</button></div>'}).join('')+'</div>';
+ }
+ if(adTab==='req'){
+  const gs=allGroups();
+  const ks=Object.keys(S.req).filter(k=>{const r=S.req[k];return (!adLv||r.level===adLv)&&(!q||norm([r.name,(S.con[k]||{}).fullName,r.cur.c,r.cur.s,(S.con[k]||{}).phone,(S.con[k]||{}).school].concat(r.wants.map(loc)).join(' ')).includes(q))}).sort((x,y)=>(S.req[y].at||0)-(S.req[x].at||0));
+  h='<div class="card"><h2>Requests ('+ks.length+')</h2>'+ks.map(k=>{const r=S.req[k],c=S.con[k]||{},mine=gs.filter(g=>g.members.includes(k));return '<div class="item"><b>'+esc(c.fullName||r.name)+'</b> <span class="meta">'+(rl(r)!=='Teacher'?esc(rl(r))+' · ':'')+esc(r.level)+(r.subs&&r.subs.length?' · '+esc(r.subs.join(', '))+' · '+esc(prefText(r)):'')+'</span><div class="meta">'+esc(loc(r.cur))+' to '+esc(r.wants.map(loc).join(', '))+'<br>'+esc(c.phone||'no phone')+(c.school?' · '+esc(c.school):'')+' · posted '+(r.at?fmt(r.at):'')+'<br>'+mine.length+' possible match'+(mine.length===1?'':'es')+'</div><button class="ghost" data-a="delreq" data-u="'+k+'">Remove request</button></div>'}).join('')+'</div>';
+ }
+ if(adTab==='mat'){
+  const gs=allGroups().filter(g=>!g.stale&&(!adLv||S.req[g.members[0]].level===adLv)&&(!q||norm(g.members.map(u=>nameOf(u)+' '+loc(S.req[u].cur)).join(' ')).includes(q)));
+  const emails=[];gs.forEach(g=>g.members.forEach(u=>{const e=(S.con[u]||{}).email;if(e&&!emails.includes(e))emails.push(e)}));
+  h='<div class="card"><h2>Matches ('+gs.length+')</h2><p class="meta">Tap Email to open your email app with a ready message to the teachers in a match. Emails are hidden from each other (BCC).</p>'+(gs.length?gs.map(g=>'<div class="item"><span class="tag'+(gState(g)==='overdue'?'':' ok')+'">'+esc(STATE[gState(g)])+'</span><span class="tag">'+(g.n===3?'3-way':'2-way')+'</span><div>'+g.members.map(u=>'<b>'+esc(nameOf(u))+'</b> ('+esc(loc(S.req[u].cur))+')').join('<br>')+'</div><div class="meta">'+esc(S.req[g.members[0]].level)+(g.n===2&&info(S.req[g.members[0]],S.req[g.members[1]]).shared.length?' · '+esc(info(S.req[g.members[0]],S.req[g.members[1]]).shared.join(', ')):'')+'</div><a class="ghost" href="'+mailLink(g)+'">Email these teachers</a></div>').join(''):'<p class="meta">No matches found.</p>')+'</div>';
+ }
+ if(adTab==='near'){
+  const ns=nearMatches(S.req).filter(n=>{
+   const A=S.req[n.a],B=S.req[n.b];
+   const hay=[nameOf(n.a),nameOf(n.b),loc(A.cur),loc(B.cur),A.wants.map(loc).join(' '),B.wants.map(loc).join(' '),(A.subs||[]).join(' '),(B.subs||[]).join(' ')].join(' ');
+   return (!adLv||A.level===adLv)&&(!q||norm(hay).includes(q));
+  });
+  h='<div class="card"><h2>Near matches ('+ns.length+')</h2><p class="meta">Pairs of the same level and post that fit on everything except one detail. Review their current and applied stations along with the system’s suggestion to unlock a match.</p>'+(ns.length?ns.map(n=>{
+   const A=S.req[n.a],B=S.req[n.b];
+   return '<div class="item">'+
+    '<span class="tag">One gap</span>'+
+    '<span class="tag">'+(n.gap==='loc'?(n.county?'Sub-county gap':'County gap'):'Subject rule gap')+'</span>'+
+    '<span class="tag ok">'+esc(A.level)+(rl(A)!=='Teacher'?' · '+esc(rl(A)):'')+'</span>'+
+    nearMateBox(n.a,A)+
+    nearMateBox(n.b,B)+
+    '<div class="suggest-box">'+nearText(n)+'</div>'+
+    '<a class="ghost" href="'+nearMail(n)+'">Email both teachers</a>'+
+   '</div>';
+  }).join(''):'<p class="meta">No near matches right now.</p>')+'</div>'+near3Html();
+ }
+ el.innerHTML=h;
+}
+
+function render(){
+ checkAlerts();purgeDeleted();
+ if(isAdmin){const n=newReqs().length+flagged().length;$('tab-ad').textContent='Admin'+(n?' ('+n+')':'')}
+ if(uid){let n=0;myGroups().forEach(g=>{const s=gState(g);if(g.stale)return;if(['possible','one'].includes(s)&&!agreed(uid,g))n++;else if(['half','due24','overdue'].includes(s)&&!paidMap(g)[uid])n++});$('tab-mt').textContent='Matches'+(n?' ('+n+')':'')}
+ ['me','bd','mt','ad'].forEach(t=>{$('v-'+t).hidden=tab!==t});
+ document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===tab));
+ const a=document.activeElement,inside=id=>a&&a.closest&&a.closest(id);
+ if(tab==='me'&&!inside('#v-me')){if(!touched)form=null;drawMe()}
+ if(tab==='bd'&&!inside('#v-bd'))drawBoard();
+ if(tab==='bd'&&inside('#v-bd'))boardList();
+ if(tab==='mt')drawMt();
+ if(tab==='ad'&&isAdmin&&!inside('#v-ad'))drawAd();
+}
+
+/* ---- events ---- */
+$('tabs').onclick=e=>{const t=e.target.dataset.t;if(t){tab=t;if(t==='me')drawMe();if(t==='bd')drawBoard();if(t==='ad')drawAd();render()}};
+$('v-me').oninput=()=>{touched=true};
+$('v-me').onchange=e=>{
+ touched=true;grab();const id=e.target.id;
+ if(id==='f-role'){if(form.role!=='Teacher'&&form.level==='Junior secondary')form.level='Primary';form.subs=[];form.subMust='';drawMe()}
+ if(id==='f-level'){form.subs=[];form.subMust='';drawMe()}
+ if(id==='f-c'){form.s='';form.sOther=false;drawMe()}
+ if(id==='f-wc'){form.ws='';form.wsOther=false;drawMe()}
+ if(id==='f-s'||id==='f-ws'||id==='f-sm')drawMe();
+ if(id==='f-sub'&&e.target.value){if(e.target.value==='__other'){form.subOther=true}else{if(!form.subs.includes(e.target.value))form.subs.push(e.target.value)}drawMe()}
+};
+$('v-me').onclick=async e=>{
+ const t=e.target;grab();
+ if(t.id==='f-addsub'){const v=cleanSubject(form.subText,form.level);if(!v){msg='Type a subject name (2 to 40 letters).';drawMe();return}if(!form.subs.includes(v))form.subs.push(v);form.subOther=false;form.subText='';msg='';drawMe();return}
+ if(t.id==='d-go'){
+  const pw=$('d-pw').value,word=$('d-word').value.trim(),b=deleteBlock(uid);
+  dmsg=b||(word!=='DELETE'?'Type DELETE in capital letters to confirm.':(!pw?'Enter your password.':''));
+  if(dmsg){drawMe();return}
+  try{const cu=auth.currentUser;await reauthenticateWithCredential(cu,EmailAuthProvider.credential(cu.email,pw))}catch(x){dmsg='Wrong password, so nothing was deleted.';drawMe();return}
+  try{
+   await deleteDoc(doc(db,'requests',uid));await deleteDoc(doc(db,'accepts',uid));
+   await setDoc(doc(db,'contacts',uid),{deleted:true,deletedAt:Date.now()});
+   await deleteUser(auth.currentUser);
+   dmsg='';$('au-err').textContent='Your account and details have been deleted.';
+  }catch(x){dmsg='Could not finish. Log out, log in again and try once more.';drawMe()}
+  return;
+ }
+ if(t.dataset.k==='sub'){const r=form.subs.splice(+t.dataset.i,1)[0];if(r===form.subMust)form.subMust='';drawMe()}
+ if(t.dataset.k==='want'){form.wants.splice(+t.dataset.i,1);drawMe()}
+ if(t.id==='f-addw'){if(!form.wc){msg='Choose a county to add.';drawMe();return}form.wants.push({c:form.wc,s:form.ws.trim()});form.wc='';form.ws='';form.wsOther=false;msg='';drawMe()}
+ if(t.id==='f-save'){
+  const c=S.me||{},consented=(c.consentAt&&(c.consentVer||0)>=CONSENT_VER)||form.ok;
+  const er=!form.name.trim()?'Enter your full name.':(form.sOther&&!form.s.trim())?'Type your current sub-county, or choose Not sure.':!form.school.trim()?'Enter your school.':!form.wants.length?'Add at least one destination.':form.wants.some(w=>w.c===form.c&&(!w.s||norm(w.s)===norm(form.s)))?'Your destination can’t be where you already teach.':needsSub(form.level,form.role)&&!form.subs.length?'Add at least one subject.':(needsSub(form.level,form.role)&&form.subMode==='must'&&!form.subMust)?'Choose which subject must match.':!form.phone.trim()?'Enter your phone number.':!consented?'Tick the consent box to continue.':'';
+  msg=er;if(er){drawMe();return}
+  try{
+   const sub=needsSub(form.level,form.role);
+   await setDoc(doc(db,'requests',uid),{name:first(form.name),role:form.role,level:form.level,subs:sub?form.subs:[],subMode:sub?form.subMode:'both',subMust:sub&&form.subMode==='must'?form.subMust:'',cur:{c:form.c,s:form.s.trim()},wants:form.wants,at:Date.now()});
+   const cd={fullName:form.name.trim(),phone:form.phone.trim(),school:form.school.trim()};
+   if(!(c.consentAt&&(c.consentVer||0)>=CONSENT_VER)){cd.consentAt=Date.now();cd.consentVer=CONSENT_VER}
+   await setDoc(doc(db,'contacts',uid),cd,{merge:true});
+   msg='Saved. Check the Matches tab.';form.ok=false;
+  }catch(x){msg='Could not save. Check your internet and try again.'}
+  drawMe();
+ }
+ if(t.id==='f-del'){try{await deleteDoc(doc(db,'requests',uid));form=null;touched=false;msg=''}catch(x){msg='Could not remove.'}drawMe()}
+};
+$('v-bd').oninput=e=>{if(e.target.id==='b-q'){bQ=e.target.value;boardList()}};
+$('v-bd').onchange=e=>{const id=e.target.id;if(id==='b-lv')bLv=e.target.value;if(id==='b-in')bIn=e.target.value;if(id==='b-to')bTo=e.target.value;boardList()};
+$('v-mt').onclick=async e=>{
+ const t=e.target;
+ if(t.dataset.a==='acc'){const grp=((S.acc[uid]||{}).grp||[]).slice();if(!grp.includes(t.dataset.g))grp.push(t.dataset.g);try{await setDoc(doc(db,'accepts',uid),{grp:grp},{merge:true})}catch(x){}}
+};
+$('v-ad').onclick=async e=>{
+ const t=e.target,d=t.dataset,M={merge:true};
+ if(d.at){adTab=d.at;drawAd();return}
+ try{
+  if(d.a==='deldata'){
+   const b=deleteBlock(d.u);
+   if(b){$('status').textContent=b;return}
+   if(confirm('Delete this person’s request and personal details? Payment records are kept.')){
+    await deleteDoc(doc(db,'requests',d.u));await deleteDoc(doc(db,'accepts',d.u));await deleteDoc(doc(db,'reveals',d.u));
+    await setDoc(doc(db,'contacts',d.u),{deleted:true,deletedAt:Date.now()});
+    $('status').textContent='Details deleted. To remove their login too, open Firebase, Authentication, Users, and delete the user.';
+   }
+  }
+  if(d.a==='delreq'&&confirm('Remove this request? The teacher can post again.'))await deleteDoc(doc(db,'requests',d.u));
+  if(t.id==='a-save')await setDoc(doc(db,'settings','main'),{fee:+$('a-fee').value||0,till:$('a-till').value.trim(),hours:+$('a-hrs').value||72});
+  if(t.id==='a-seen'){try{localStorage.setItem('tsk-seen',String(Date.now()))}catch(x){}render()}
+  if(d.a==='pay'){
+   const gid=d.g,members=d.m.split(','),u=d.u,pa=(S.pay[gid]||{}).paidAt||{};
+   const othersPaid=members.filter(x=>x!==u).every(x=>pa[x]);
+   await setDoc(doc(db,'payments',gid),{paidAt:{[u]:Date.now()}},M);
+   if(othersPaid){
+    for(const m of members){
+     const partners=members.filter(x=>x!==m).map(x=>({name:nameOf(x),phone:(S.con[x]||{}).phone||'',school:(S.con[x]||{}).school||''}));
+     await setDoc(doc(db,'reveals',m),{groups:{[gid]:{partners:partners}}},M);
+    }
+   }
+  }
+  if(d.a==='refund')await setDoc(doc(db,'payments',d.g),{cancelled:true,refunded:{[d.u]:Date.now()}},M);
+ }catch(x){$('status').textContent='Could not save. Is your admin email verified?'}
+};
+$('v-ad').oninput=e=>{if(e.target.id==='ad-q'){adQ=e.target.value;drawList()}};
+$('v-ad').onchange=e=>{if(e.target.id==='ad-lv'){adLv=e.target.value;drawList()}};
+
+/* ---- auth ---- */
+const AUTHMSG={'auth/invalid-credential':'Wrong email or password.','auth/wrong-password':'Wrong email or password.','auth/user-not-found':'Wrong email or password.','auth/email-already-in-use':'This email already has an account. Log in instead.','auth/weak-password':'Use at least 6 characters.','auth/invalid-email':'Check the email address.','auth/missing-password':'Enter a password.','auth/network-request-failed':'No internet connection.','auth/too-many-requests':'Too many tries. Wait a few minutes.'};
+async function authGo(mode){
+ const em=$('au-e').value.trim(),pw=$('au-p').value;$('au-err').textContent='';
+ if(mode==='up'&&!$('au-ok').checked){$('au-err').textContent='Please tick the consent box above before creating an account.';return}
+ try{
+  if(mode==='up'){pendingConsent=true;const c=await createUserWithEmailAndPassword(auth,em,pw);try{await sendEmailVerification(c.user)}catch(x){}}
+  else await signInWithEmailAndPassword(auth,em,pw);
+ }catch(x){pendingConsent=false;$('au-err').textContent=AUTHMSG[x.code]||'Something went wrong. Try again.'}
+}
+$('au-in').onclick=()=>authGo('in');
+$('au-up').onclick=()=>authGo('up');
+$('au-rs').onclick=async()=>{const em=$('au-e').value.trim();if(!em){$('au-err').textContent='Type your email above first.';return}try{await sendPasswordResetEmail(auth,em);$('au-err').textContent='Reset link sent. Check your email.'}catch(x){$('au-err').textContent=AUTHMSG[x.code]||'Could not send the link.'}};
+function alertsBtn(){$('alerts').hidden=!('Notification' in window)||Notification.permission!=='default'}
+$('alerts').onclick=async()=>{try{await Notification.requestPermission()}catch(x){}alertsBtn()};
+$('out').onclick=()=>signOut(auth);
+$('vbtn').onclick=async()=>{await auth.currentUser.reload();await auth.currentUser.getIdToken(true);location.reload()};
+
+function listen(ref,fn){unsubs.push(onSnapshot(ref,fn,()=>{$('status').textContent='Some data could not be loaded. Check your internet or ask the admin.'}))}
+const toMap=s=>{const o={};s.docs.forEach(d=>{o[d.id]=d.data()});return o};
+function stop(){unsubs.forEach(u=>u());unsubs=[];S={req:{},con:{},acc:{},pay:{},set:{},rev:null,me:null}}
+
+onAuthStateChanged(auth,async u=>{
+ stop();
+ if(!u){uid=null;isAdmin=false;form=null;touched=false;$('v-auth').hidden=false;$('app').hidden=true;$('out').hidden=true;$('status').textContent='';return}
+ uid=u.uid;form=null;touched=false;tab='me';firstReq=true;firstPay=true;
+ const adminMail=(await sha((u.email||'').toLowerCase()))===ADMIN_HASH;
+ isAdmin=adminMail&&u.emailVerified;
+ $('v-auth').hidden=true;$('app').hidden=false;$('out').hidden=false;
+ $('tab-ad').hidden=!isAdmin;$('verify').hidden=!(adminMail&&!u.emailVerified);
+ $('status').textContent='Loading…';
+ const base={email:u.email||'',joined:(u.metadata&&u.metadata.creationTime)||'',deleted:false};
+ if(pendingConsent){base.consentAt=Date.now();base.consentVer=CONSENT_VER;pendingConsent=false}
+ setDoc(doc(db,'contacts',uid),base,{merge:true}).catch(()=>{});
+ listen(doc(db,'contacts',uid),s=>{S.me=s.exists()?s.data():null;render()});
+ listen(collection(db,'requests'),s=>{if(!firstReq&&isAdmin)s.docChanges().forEach(c=>{if(c.type==='added'&&c.doc.id!==uid){const r=c.doc.data();notify('New swap request',first(r.name)+' ('+r.level+', '+loc(r.cur)+')')}});firstReq=false;S.req=toMap(s);$('status').textContent='';render()});
+ listen(collection(db,'accepts'),s=>{S.acc=toMap(s);render()});
+ listen(collection(db,'payments'),s=>{if(!firstPay)s.docChanges().forEach(c=>{if(c.type!=='removed'&&c.doc.id.split('_').includes(uid)){const pa=c.doc.data().paidAt||{};if(Object.keys(pa).some(k=>k!==uid)&&!pa[uid])notify('Someone in your swap has paid','Pay KES '+fee()+' within '+HOURS()+' hours or the swap is cancelled.')}});firstPay=false;S.pay=toMap(s);render()});
+ listen(doc(db,'settings','main'),s=>{S.set={main:s.exists()?s.data():null};render()});
+ listen(doc(db,'reveals',uid),s=>{S.rev=s.exists()?s.data():null;render()});
+ if(isAdmin)listen(collection(db,'contacts'),s=>{S.con=toMap(s);render()});
+ drawMe();render();alertsBtn();
+});
+if(/FBAN|FBAV|FB_IAB|Instagram|Messenger/i.test(navigator.userAgent))$('fbwarn').hidden=false;
+setInterval(()=>{if(uid)render()},300000);
+if('serviceWorker' in navigator)navigator.serviceWorker.register('tsk32-sw.js').catch(()=>{});
+</script>
+</body>
+</html>
